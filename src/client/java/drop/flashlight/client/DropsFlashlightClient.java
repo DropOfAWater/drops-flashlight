@@ -18,7 +18,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec2;
 
 import java.util.ArrayList;
-import java.util.concurrent.Semaphore;
 
 public class DropsFlashlightClient implements ClientModInitializer {
 
@@ -36,8 +35,7 @@ public class DropsFlashlightClient implements ClientModInitializer {
 
 	public static ArrayList<Int3D> chunksToRebuild = new ArrayList<>();
 	public static ArrayList<Int3D> oldChunksToRebuild = new ArrayList<>();
-	public static ArrayList<Int3D> toBeLit = new ArrayList<>();
-	public static Semaphore toBeLitSemaphore = new Semaphore(1);
+	public static volatile ArrayList<Int3D> toBeLit = new ArrayList<>();
 
 	KeyMapping.Category CATEGORY = KeyMapping.Category.register(
 		Identifier.fromNamespaceAndPath(MOD_ID, "drops_flashlight")
@@ -117,12 +115,10 @@ public class DropsFlashlightClient implements ClientModInitializer {
 
 			float expansionRate = 5;
 			int lightRange = 16;
-
-			toBeLitSemaphore.acquireUninterruptibly();
-			toBeLit.clear();
-
 			BlockPos clientBlockPos = client.player.blockPosition();
 			Int3D clientPosInt3D = new Int3D(clientBlockPos.getX(), clientBlockPos.getY(), clientBlockPos.getZ());
+
+			toBeLit.clear();
 			appendArrays(clientPosInt3D);
 			appendArrays(clientPosInt3D.offset(0, 1, 0));
 
@@ -138,8 +134,6 @@ public class DropsFlashlightClient implements ClientModInitializer {
 							if (x * x + y * y + z * z <= maxDistanceSquared)
 								appendArrays(rayCastBlockPos(client, i, x, y, z));
 			}
-
-			toBeLitSemaphore.release();
 
 			oldChunksToRebuild.removeAll(chunksToRebuild);
 			for (Int3D chunkPos : oldChunksToRebuild) client.levelExtractor.setSectionDirty(chunkPos.x(), chunkPos.y(), chunkPos.z());

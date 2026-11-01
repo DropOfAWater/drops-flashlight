@@ -25,11 +25,9 @@ public interface BrightnessGetterMixin {
 		boolean lightTheBlock = false;
 		Int3D posInt3D = new Int3D(pos.getX(), pos.getY(), pos.getZ());
 
-		toBeLitSemaphore.acquireUninterruptibly();
 		if (toBeLit.contains(posInt3D)) lightTheBlock = true;
-		toBeLitSemaphore.release();
 
-		if (lightTheBlock) return (11 << 4);
+		if (lightTheBlock) return (11 << 4) | (11 << 20);
 		return defaultValue;
 	}
 }

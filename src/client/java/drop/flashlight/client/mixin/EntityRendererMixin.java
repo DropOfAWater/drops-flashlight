@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.world.entity.Entity;
 
 import static drop.flashlight.client.DropsFlashlightClient.*;
-import static drop.flashlight.client.DropsFlashlightClient.toBeLitSemaphore;
 
 
 @Mixin(EntityRenderer.class)
@@ -30,13 +29,9 @@ public class EntityRendererMixin<T extends Entity> {
 		Int3D posInt3D = new Int3D(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 		Int3D offsetPosInt3D = posInt3D.offset(0, 1, 0);
 
-		toBeLitSemaphore.acquireUninterruptibly();
-
 		for (Int3D currentPos : toBeLit)
 			if (currentPos.equals(posInt3D) || currentPos.equals(offsetPosInt3D))
 				{ lightTheEntity = true; break; }
-
-		toBeLitSemaphore.release();
 
 		if (lightTheEntity) cir.setReturnValue(11);
 	}
