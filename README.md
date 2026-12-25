@@ -1,5 +1,5 @@
 # Drop's Flashlight
-A client-side-only Fabric mod that that adds a flashlight to Minecraft.
+A client-side-only Fabric mod that adds a flashlight to Minecraft.
 
 ## On this page
 1. [Overview](#overview)
@@ -36,6 +36,11 @@ The light created by the flashlight can only be seen by you. This mod has been t
 Required Fabric loader versions and Fabric API versions are specified ([here](#supported-minecraft-versions-and-requirements)).
 
 ## Supported Minecraft versions and requirements
+
+### Minecraft 26.4
+- Required Java version: Java 25 or higher
+- Required Fabric loader version: 0.20.1 or higher
+- Requires Fabric API to work
 
 ### Minecraft 26.3
 - Required Java version: Java 25 or higher

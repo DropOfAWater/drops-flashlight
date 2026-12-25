@@ -5,88 +5,33 @@
 package drop.flashlight.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import drop.flashlight.client.data.Int3D;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.phys.Vec2;
 
-import java.util.ArrayList;
+import static drop.flashlight.client.Helpers.*;
+import static drop.flashlight.client.data.Globals.*;
 
 public class DropsFlashlightClient implements ClientModInitializer {
 
-	public record Int3D(int x, int y, int z) {
-		public Int3D offset(int x, int y, int z) { return new Int3D(this.x + x, this.y + y, this.z + z); }
-		public BlockPos toBlockPos() { return new BlockPos(this.x, this.y, this.z); }
-	}
-
-	public static boolean isEnabled = false;
-	public static int toggleKeyDownTickTime = 0;
-
-	public static final String MOD_ID = "drops-flashlight";
-	// public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-	public static Minecraft client = Minecraft.getInstance();
-
-	public static ArrayList<Int3D> chunksToRebuild = new ArrayList<>();
-	public static ArrayList<Int3D> oldChunksToRebuild = new ArrayList<>();
-	public static volatile ArrayList<Int3D> toBeLit = new ArrayList<>();
-
 	KeyMapping.Category CATEGORY = KeyMapping.Category.register(
-		Identifier.fromNamespaceAndPath(MOD_ID, "drops_flashlight")
+			Identifier.fromNamespaceAndPath(MOD_ID, "drops_flashlight")
 	);
 
 	KeyMapping toggleFlashlightKey = KeyMappingHelper.registerKeyMapping(
-		new KeyMapping(
-				"key.drops-flashlight.toggle_flashlight",
-				InputConstants.Type.KEYBOARD,
-				InputConstants.KEY_EQUALS,
-				CATEGORY
-		)
+			new KeyMapping(
+					"key.drops-flashlight.toggle_flashlight",
+					InputConstants.Type.KEYBOARD,
+					InputConstants.KEY_EQUALS,
+					CATEGORY
+			)
 	);
-
-    public static Int3D rayCastBlockPos(Minecraft client, double distance, int Ox, int Oy, int Oz) {
-
-		if (client.player == null) return new Int3D(0, -65, 0);
-
-		BlockPos playerBlockPos = client.player.blockPosition().offset(0, 1, 0);
-		int x = playerBlockPos.getX() + Ox, y = playerBlockPos.getY() + Oy, z = playerBlockPos.getZ() + Oz;
-
-		Vec2 rotation = client.player.getRotationVector();
-		double cameraX = -rotation.x;
-		double cameraY = -rotation.y;
-
-		double dy = distance * Math.sin(Math.toRadians(cameraX));
-		double dz = distance * Math.cos(Math.toRadians(cameraX)) * Math.cos(Math.toRadians(cameraY));
-		double dx = distance * Math.cos(Math.toRadians(cameraX)) * Math.sin(Math.toRadians(cameraY));
-
-		return new Int3D(x + (int)Math.round(dx), y + (int)Math.round(dy), z + (int)Math.round(dz));
-	}
-
-	void appendArrays(Int3D posInt3D) {
-
-		if (client.level == null) return;
-		if (!toBeLit.contains(posInt3D)) toBeLit.add(posInt3D);
-
-		for (int x = -1; x <= 1; x++) {
-			for (int z = -1; z <= 1; z++) {
-
-				Int3D offsetposInt3D = posInt3D.offset(x, 0, z);
-				ChunkPos calculatedChunkPos = client.level.getChunk(offsetposInt3D.toBlockPos()).getPos();
-				int approxChunkY = offsetposInt3D.y / 16;
-
-				for (int y = approxChunkY - 2; y <= approxChunkY + 2; y++) {
-					Int3D chunkPosInt3D = new Int3D(calculatedChunkPos.x(), y, calculatedChunkPos.z());
-					if (!chunksToRebuild.contains(chunkPosInt3D)) chunksToRebuild.add(chunkPosInt3D);
-				}
-			}
-		}
-	}
 
 	@Override
 	public void onInitializeClient() {

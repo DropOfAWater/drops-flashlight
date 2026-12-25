@@ -12,7 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.world.entity.Entity;
 
-import static drop.flashlight.client.DropsFlashlightClient.*;
+import static drop.flashlight.client.data.Globals.*;
+
+import drop.flashlight.client.data.Int3D;
 
 
 @Mixin(EntityRenderer.class)
@@ -23,7 +25,7 @@ public class EntityRendererMixin<T extends Entity> {
 
 		if (!isEnabled) return;
 		if (client.player == null) return;
-		if (entity.is(client.player.getLivingEntity())) { cir.setReturnValue(11); return; }
+		if (entity.is(client.player.getLivingEntity().getType())) { cir.setReturnValue(11); return; }
 
 		boolean lightTheEntity = false;
 		Int3D posInt3D = new Int3D(blockPos.getX(), blockPos.getY(), blockPos.getZ());

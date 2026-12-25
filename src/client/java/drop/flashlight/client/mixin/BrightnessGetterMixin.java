@@ -5,13 +5,14 @@
 package drop.flashlight.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import drop.flashlight.client.data.Int3D;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.BlockAndLightGetter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import static drop.flashlight.client.DropsFlashlightClient.*;
+import static drop.flashlight.client.data.Globals.*;
 
 @Mixin(LightCoordsUtil.BrightnessGetter.class)
 public interface BrightnessGetterMixin {
